@@ -1,0 +1,104 @@
+:root {
+  --bg: #fdf6f9;
+  --bg2: #f5e1e9;
+  --accent: #f5c6d6;
+  --accent2: #e0c3fc;
+  --ink: #3a2a3a;
+  --muted: #8a7a88;
+  --card: #ffffff;
+  --ok: #a8e6cf;
+  --warn: #ffd3b6;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh;
+  font-family: "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+  background: linear-gradient(160deg, var(--bg) 0%, var(--bg2) 100%);
+  color: var(--ink);
+  padding-bottom: 96px;
+}
+header {
+  padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; background: rgba(253,246,249,.85); backdrop-filter: blur(10px);
+  z-index: 10;
+}
+header .back { text-decoration: none; color: var(--ink); font-size: 14px; }
+header .coins {
+  background: var(--accent); padding: 8px 14px; border-radius: 999px;
+  font-weight: 700; font-size: 14px;
+}
+h1 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+.stage {
+  display: flex; flex-direction: column; align-items: center; padding: 24px;
+}
+.avatar {
+  width: 220px; height: 320px; background: linear-gradient(180deg, #fff 0%, #fde8f0 100%);
+  border-radius: 32px; box-shadow: 0 10px 30px rgba(245,198,214,.4);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; position: relative; padding: 16px 0;
+}
+.avatar .face { font-size: 64px; }
+.avatar .layer { font-size: 56px; line-height: 1; }
+.avatar .empty { font-size: 14px; color: #ccc; height: 20px; }
+.avatar .acc { position: absolute; top: 24px; right: 24px; font-size: 36px; }
+.challenge {
+  margin: 16px 20px; padding: 16px; border-radius: 20px;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  color: var(--ink);
+}
+.challenge h3 { margin: 0 0 4px; font-size: 14px; opacity: .8; font-weight: 600; }
+.challenge .t { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+.challenge button {
+  background: #fff; border: none; padding: 10px 18px; border-radius: 999px;
+  font-weight: 700; cursor: pointer; font-size: 14px;
+}
+.challenge.done { opacity: .6; }
+.tabs {
+  display: flex; gap: 8px; padding: 0 20px; margin: 20px 0 12px;
+}
+.tabs button {
+  flex: 1; padding: 10px; border: none; border-radius: 14px;
+  background: #fff; color: var(--muted); font-weight: 600; font-size: 13px; cursor: pointer;
+}
+.tabs button.active { background: var(--accent); color: var(--ink); }
+.panel { padding: 0 20px; display: none; }
+.panel.active { display: block; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.card {
+  background: var(--card); border-radius: 20px; padding: 14px; text-align: center;
+  box-shadow: 0 4px 12px rgba(200,180,200,.15);
+}
+.card .emoji { font-size: 44px; line-height: 1; }
+.card .name { font-size: 13px; font-weight: 600; margin: 8px 0 2px; }
+.card .tags { font-size: 10px; color: var(--muted); margin-bottom: 10px; }
+.card button {
+  width: 100%; padding: 8px; border: none; border-radius: 12px;
+  background: var(--accent); color: var(--ink); font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.card button.owned { background: #eee; color: var(--muted); }
+.card button.equipped { background: var(--ok); }
+.outfit-save { display: flex; gap: 8px; margin-bottom: 16px; }
+.outfit-save input {
+  flex: 1; padding: 12px 16px; border: 2px solid var(--accent); border-radius: 14px;
+  font-size: 14px; background: #fff; color: var(--ink);
+}
+.outfit-save button {
+  padding: 12px 18px; border: none; border-radius: 14px;
+  background: var(--accent2); color: var(--ink); font-weight: 700; cursor: pointer;
+}
+.outfit {
+  background: #fff; border-radius: 18px; padding: 14px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 12px;
+}
+.outfit .preview { font-size: 22px; }
+.outfit .n { flex: 1; font-weight: 600; }
+.outfit button { border: none; border-radius: 10px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600; }
+.outfit .load { background: var(--accent); color: var(--ink); margin-right: 6px; }
+.outfit .del { background: #ffd3d3; color: #7a3a3a; }
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 999px;
+  font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 100;
+}
+.toast.show { opacity: 1; }
+.empty-state { text-align: center; color: var(--muted); padding: 32px; font-size: 14px; }

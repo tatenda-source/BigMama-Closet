@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>BMC — Pastel</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#f5c6d6" />
+<link rel="stylesheet" href="v1.css" />
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← switch</a>
+  <h1>💖 My Closet</h1>
+  <div class="coins" id="coins">0 ✨</div>
+</header>
+
+<div class="stage">
+  <div class="avatar" id="avatar">
+    <div class="acc" id="acc"></div>
+    <div class="face">🙂</div>
+    <div class="layer" id="top"></div>
+    <div class="layer" id="bottom"></div>
+    <div class="layer" id="shoes"></div>
+  </div>
+</div>
+
+<div class="challenge" id="challenge"></div>
+
+<div class="tabs">
+  <button data-tab="shop" class="active">🛍 Shop</button>
+  <button data-tab="closet">👗 Closet</button>
+  <button data-tab="outfits">⭐ Looks</button>
+</div>
+
+<div class="panel active" id="panel-shop"><div class="grid" id="shop-grid"></div></div>
+<div class="panel" id="panel-closet"><div class="grid" id="closet-grid"></div></div>
+<div class="panel" id="panel-outfits">
+  <div class="outfit-save">
+    <input id="outfit-name" placeholder="Name this look..." maxlength="20" />
+    <button id="outfit-save-btn">Save</button>
+  </div>
+  <div id="outfits-list"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { createGame } from './app.js';
+const game = createGame('v1');
+
+const $ = s => document.querySelector(s);
+const toast = msg => {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+};
+
+function renderAvatar() {
+  const eq = game.state.equipped;
+  $('#top').textContent = eq.top ? game.getItem(eq.top).emoji : '';
+  $('#bottom').textContent = eq.bottom ? game.getItem(eq.bottom).emoji : '';
+  $('#shoes').textContent = eq.shoes ? game.getItem(eq.shoes).emoji : '';
+  $('#acc').textContent = eq.accessory ? game.getItem(eq.accessory).emoji : '';
+  $('#coins').textContent = `${game.state.coins} ✨`;
+}
+
+function renderChallenge() {
+  const ch = game.ensureChallenge();
+  const theme = game.getTheme(ch.themeId);
+  const el = $('#challenge');
+  el.classList.toggle('done', ch.completed);
+  el.innerHTML = `
+    <h3>TODAY'S CHALLENGE</h3>
+    <div class="t">${theme.label} — wear ${ch.themeId} ✨</div>
+    <button id="ch-btn">${ch.completed ? 'Completed today ✓' : `Submit look (+${ch.reward} ✨)`}</button>
+  `;
+  $('#ch-btn').disabled = ch.completed;
+  $('#ch-btn').onclick = () => {
+    const r = game.submitChallenge();
+    toast(r.msg || 'Done!');
+    renderAll();
+  };
+}
+
+function itemCard(item, opts) {
+  const owned = game.state.owned.includes(item.id);
+  const equipped = game.state.equipped[item.slot] === item.id;
+  let btn;
+  if (opts.mode === 'shop') {
+    if (owned) btn = `<button class="owned" disabled>Owned</button>`;
+    else btn = `<button data-buy="${item.id}">${item.price} ✨</button>`;
+  } else {
+    btn = equipped
+      ? `<button class="equipped" data-unequip="${item.slot}">Wearing ✓</button>`
+      : `<button data-equip="${item.id}">Wear</button>`;
+  }
+  return `
+    <div class="card">
+      <div class="emoji">${item.emoji}</div>
+      <div class="name">${item.name}</div>
+      <div class="tags">${item.tags.join(' · ')}</div>
+      ${btn}
+    </div>`;
+}
+
+function renderShop() {
+  $('#shop-grid').innerHTML = game.ITEMS.map(i => itemCard(i, { mode: 'shop' })).join('');
+  $('#shop-grid').querySelectorAll('[data-buy]').forEach(b => {
+    b.onclick = () => {
+      const r = game.buy(b.dataset.buy);
+      toast(r.msg);
+      renderAll();
+    };
+  });
+}
+
+function renderCloset() {
+  const owned = game.ITEMS.filter(i => game.state.owned.includes(i.id));
+  if (!owned.length) {
+    $('#closet-grid').innerHTML = `<div class="empty-state">Buy something from the shop first 💕</div>`;
+    return;
+  }
+  $('#closet-grid').innerHTML = owned.map(i => itemCard(i, { mode: 'closet' })).join('');
+  $('#closet-grid').querySelectorAll('[data-equip]').forEach(b => {
+    b.onclick = () => { game.equip(b.dataset.equip); renderAll(); };
+  });
+  $('#closet-grid').querySelectorAll('[data-unequip]').forEach(b => {
+    b.onclick = () => { game.unequip(b.dataset.unequip); renderAll(); };
+  });
+}
+
+function renderOutfits() {
+  const list = $('#outfits-list');
+  if (!game.state.outfits.length) {
+    list.innerHTML = `<div class="empty-state">Save your first look ⭐</div>`;
+    return;
+  }
+  list.innerHTML = game.state.outfits.map(o => {
+    const preview = ['top', 'bottom', 'shoes', 'accessory']
+      .map(s => o.look[s] ? game.getItem(o.look[s]).emoji : '')
+      .join('');
+    return `
+      <div class="outfit">
+        <div class="preview">${preview || '—'}</div>
+        <div class="n">${o.name}</div>
+        <button class="load" data-load="${o.id}">Wear</button>
+        <button class="del" data-del="${o.id}">✕</button>
+      </div>`;
+  }).join('');
+  list.querySelectorAll('[data-load]').forEach(b => {
+    b.onclick = () => { game.loadOutfit(Number(b.dataset.load)); renderAll(); toast('Look loaded ✨'); };
+  });
+  list.querySelectorAll('[data-del]').forEach(b => {
+    b.onclick = () => { game.deleteOutfit(Number(b.dataset.del)); renderOutfits(); };
+  });
+}
+
+function renderAll() { renderAvatar(); renderChallenge(); renderShop(); renderCloset(); renderOutfits(); }
+
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    $(`#panel-${b.dataset.tab}`).classList.add('active');
+  };
+});
+
+$('#outfit-save-btn').onclick = () => {
+  const name = $('#outfit-name').value.trim();
+  const r = game.saveOutfit(name);
+  if (r.ok) { $('#outfit-name').value = ''; toast('Look saved ⭐'); renderOutfits(); }
+  else toast(r.msg);
+};
+
+renderAll();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
