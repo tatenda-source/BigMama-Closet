@@ -3,141 +3,392 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<title>BMC — Pastel</title>
+<title>BigMama's Closet — Atelier</title>
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#f5c6d6" />
 <link rel="stylesheet" href="v1.css" />
 </head>
 <body>
-<header>
-  <a class="back" href="index.html">← switch</a>
-  <h1>💖 My Closet</h1>
-  <div class="coins" id="coins">0 ✨</div>
-</header>
 
-<div class="stage">
-  <div class="avatar" id="avatar">
-    <div class="acc" id="acc"></div>
-    <div class="face">🙂</div>
-    <div class="layer" id="top"></div>
-    <div class="layer" id="bottom"></div>
-    <div class="layer" id="shoes"></div>
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="brand">💖 BigMama<small id="tier-label">Lv.1</small></div>
+  <div class="resources" id="resources"></div>
+  <a class="back-link" href="index.html" style="margin:0;font-size:10px;">← switch</a>
+</div>
+
+<!-- ========= HOME ========= -->
+<div class="screen active" data-screen="home">
+  <div class="hero-card">
+    <div class="avatar-stage" id="avatar">
+      <div class="acc" id="av-acc"></div>
+      <div class="face" id="av-face">🙂</div>
+      <div class="layer" id="av-top"></div>
+      <div class="layer" id="av-bottom"></div>
+      <div class="layer" id="av-shoes"></div>
+    </div>
+    <div class="hero-info">
+      <h3 id="hero-name">Your Atelier</h3>
+      <div class="sub" id="hero-sub">Fame 0 · Model: —</div>
+      <div class="xpbar"><div id="xp-fill" style="width:0%"></div></div>
+      <div class="xp-label" id="xp-label">XP 0/60</div>
+      <div class="refill-row" id="energy-row"></div>
+    </div>
+  </div>
+
+  <div class="cta-row">
+    <button class="cta primary" id="cta-show">
+      Walk a Show
+      <small>Main way to earn coins</small>
+    </button>
+    <button class="cta" id="cta-shop">
+      Hit the Shop
+      <small id="shop-sub">Daily drop</small>
+    </button>
+  </div>
+
+  <div class="banner" id="trend-banner">
+    <div class="ic">🔥</div>
+    <div>
+      <div class="t1">Trend of the day</div>
+      <div class="t2" id="trend-name">—</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Login Streak</h2>
+    <div class="streak" id="streak"></div>
+  </div>
+
+  <div class="section">
+    <h2>Daily Quests</h2>
+    <div class="quests-list" id="quests"></div>
   </div>
 </div>
 
-<div class="challenge" id="challenge"></div>
-
-<div class="tabs">
-  <button data-tab="shop" class="active">🛍 Shop</button>
-  <button data-tab="closet">👗 Closet</button>
-  <button data-tab="outfits">⭐ Looks</button>
+<!-- ========= SHOWS ========= -->
+<div class="screen" data-screen="shows">
+  <h2 style="margin:0 0 10px;font-size:22px;">Fashion Shows</h2>
+  <p style="margin:0 0 16px;color:var(--muted);font-size:13px;">Match the theme, wear the trend, pick the right model. Higher tier = richer rewards.</p>
+  <div id="shows-list"></div>
 </div>
 
-<div class="panel active" id="panel-shop"><div class="grid" id="shop-grid"></div></div>
-<div class="panel" id="panel-closet"><div class="grid" id="closet-grid"></div></div>
-<div class="panel" id="panel-outfits">
-  <div class="outfit-save">
-    <input id="outfit-name" placeholder="Name this look..." maxlength="20" />
-    <button id="outfit-save-btn">Save</button>
+<!-- ========= CLOSET ========= -->
+<div class="screen" data-screen="closet">
+  <h2 style="margin:0 0 10px;font-size:22px;">The Closet</h2>
+  <div class="filter-row" id="closet-filter">
+    <button class="active" data-slot="all">All</button>
+    <button data-slot="top">Top</button>
+    <button data-slot="bottom">Bottom</button>
+    <button data-slot="shoes">Shoes</button>
+    <button data-slot="accessory">Accessory</button>
   </div>
-  <div id="outfits-list"></div>
+  <div class="grid" id="closet-grid"></div>
+
+  <div class="section" style="margin-top:24px;">
+    <h2>Saved Looks</h2>
+    <div class="outfit-save">
+      <input id="outfit-name" placeholder="Name this look..." maxlength="20" />
+      <button id="outfit-save-btn">Save</button>
+    </div>
+    <div id="outfits-list"></div>
+  </div>
+</div>
+
+<!-- ========= SHOP ========= -->
+<div class="screen" data-screen="shop">
+  <h2 style="margin:0 0 6px;font-size:22px;">Today's Drop</h2>
+  <p style="margin:0 0 12px;color:var(--muted);font-size:12px;">Fresh inventory every day at midnight. Trend items appear more often.</p>
+  <div class="grid" id="shop-grid"></div>
+</div>
+
+<!-- ========= MODELS ========= -->
+<div class="screen" data-screen="models">
+  <h2 style="margin:0 0 6px;font-size:22px;">Your Roster</h2>
+  <p style="margin:0 0 12px;color:var(--muted);font-size:12px;">Each model has signature styles. Synergy = bigger score. Level up with coins + fabric.</p>
+  <div id="roster"></div>
+  <h2 style="margin:20px 0 10px;font-size:16px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;">Recruit</h2>
+  <div id="recruit-list"></div>
+</div>
+
+<!-- ========= RUNWAY MODAL ========= -->
+<div class="modal" id="runway-modal">
+  <div class="modal-inner" id="runway-content"></div>
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button data-tab="home" class="active"><span class="ic">🏠</span><span>Home</span></button>
+  <button data-tab="shows"><span class="ic">💃</span><span>Shows</span></button>
+  <button data-tab="closet"><span class="ic">👗</span><span>Closet</span></button>
+  <button data-tab="shop"><span class="ic">🛍</span><span>Shop</span></button>
+  <button data-tab="models"><span class="ic">👥</span><span>Models</span></button>
+</div>
 
 <script type="module">
 import { createGame } from './app.js';
 const game = createGame('v1');
 
-const $ = s => document.querySelector(s);
-const toast = msg => {
+const $  = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+const toast = (msg) => {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 1800);
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2000);
 };
 
-function renderAvatar() {
-  const eq = game.state.equipped;
-  $('#top').textContent = eq.top ? game.getItem(eq.top).emoji : '';
-  $('#bottom').textContent = eq.bottom ? game.getItem(eq.bottom).emoji : '';
-  $('#shoes').textContent = eq.shoes ? game.getItem(eq.shoes).emoji : '';
-  $('#acc').textContent = eq.accessory ? game.getItem(eq.accessory).emoji : '';
-  $('#coins').textContent = `${game.state.coins} ✨`;
-}
-
-function renderChallenge() {
-  const ch = game.ensureChallenge();
-  const theme = game.getTheme(ch.themeId);
-  const el = $('#challenge');
-  el.classList.toggle('done', ch.completed);
-  el.innerHTML = `
-    <h3>TODAY'S CHALLENGE</h3>
-    <div class="t">${theme.label} — wear ${ch.themeId} ✨</div>
-    <button id="ch-btn">${ch.completed ? 'Completed today ✓' : `Submit look (+${ch.reward} ✨)`}</button>
+// ======= Top bar =======
+function renderTopBar() {
+  const s = game.state;
+  $('#tier-label').textContent = `Lv.${s.profile.level}`;
+  $('#resources').innerHTML = `
+    <div class="chip coins">🪙 <span class="v">${s.wallet.coins}</span></div>
+    <div class="chip fabric">🧵 <span class="v">${s.wallet.fabric}</span></div>
+    <div class="chip gems">💎 <span class="v">${s.wallet.gems}</span></div>
+    <div class="chip fame">⭐ <span class="v">${s.profile.fame}</span></div>
+    <div class="chip energy">⚡ <span class="v">${s.energy.current}/${s.energy.max}</span></div>
   `;
-  $('#ch-btn').disabled = ch.completed;
-  $('#ch-btn').onclick = () => {
-    const r = game.submitChallenge();
-    toast(r.msg || 'Done!');
-    renderAll();
-  };
 }
 
-function itemCard(item, opts) {
-  const owned = game.state.owned.includes(item.id);
-  const equipped = game.state.equipped[item.slot] === item.id;
-  let btn;
-  if (opts.mode === 'shop') {
-    if (owned) btn = `<button class="owned" disabled>Owned</button>`;
-    else btn = `<button data-buy="${item.id}">${item.price} ✨</button>`;
-  } else {
-    btn = equipped
-      ? `<button class="equipped" data-unequip="${item.slot}">Wearing ✓</button>`
-      : `<button data-equip="${item.id}">Wear</button>`;
-  }
-  return `
-    <div class="card">
-      <div class="emoji">${item.emoji}</div>
-      <div class="name">${item.name}</div>
-      <div class="tags">${item.tags.join(' · ')}</div>
-      ${btn}
-    </div>`;
+// ======= Avatar =======
+function renderAvatar() {
+  const s = game.state;
+  const e = s.equipped;
+  const inst = id => id ? game.instance(id) : null;
+  const emj = id => { const i = inst(id); return i ? game.def(i.itemId).emoji : ''; };
+  $('#av-top').textContent = emj(e.top);
+  $('#av-bottom').textContent = emj(e.bottom);
+  $('#av-shoes').textContent = emj(e.shoes);
+  $('#av-acc').textContent = emj(e.accessory);
+  const active = game.getModelStats(s.activeModel);
+  $('#av-face').textContent = active ? active.emoji : '🙂';
+  $('#hero-name').textContent = s.profile.name;
+  $('#hero-sub').textContent = `Fame ${s.profile.fame} · Model: ${active ? active.name + ' Lv.' + active.level : '—'}`;
+  const need = game.LEVEL_XP(s.profile.level);
+  $('#xp-fill').style.width = `${Math.min(100, s.profile.xp / need * 100)}%`;
+  $('#xp-label').textContent = `XP ${s.profile.xp}/${need}`;
+  const ms = game.energyUntilNext();
+  $('#energy-row').innerHTML = ms !== null
+    ? `<span>Next ⚡ in ${Math.ceil(ms/60000)}m</span> <button id="refill-btn">Refill (2💎)</button>`
+    : `<span style="color:var(--ok);font-weight:700;">Energy full ✨</span>`;
+  const rb = $('#refill-btn');
+  if (rb) rb.onclick = () => { const r = game.refillEnergy(); toast(r.msg); renderAll(); };
 }
 
-function renderShop() {
-  $('#shop-grid').innerHTML = game.ITEMS.map(i => itemCard(i, { mode: 'shop' })).join('');
-  $('#shop-grid').querySelectorAll('[data-buy]').forEach(b => {
-    b.onclick = () => {
-      const r = game.buy(b.dataset.buy);
-      toast(r.msg);
-      renderAll();
-    };
+// ======= Trend / streak =======
+function renderTrend() {
+  const t = game.state.trend.tag;
+  $('#trend-name').textContent = `Wear "${t}" — +40% score bonus`;
+}
+function renderStreak() {
+  const s = game.state.streak;
+  const today = (s.days - 1) % 7;
+  $('#streak').innerHTML = [0,1,2,3,4,5,6].map(i => {
+    const on = i <= today;
+    const isGem = i === 6;
+    return `<div class="day ${on?'on':''}">${isGem ? '💎' : 'D'+(i+1)}</div>`;
+  }).join('');
+}
+
+// ======= Quests =======
+function renderQuests() {
+  const list = game.state.quests.active;
+  $('#quests').innerHTML = list.map(q => {
+    const pct = Math.min(100, q.progress / q.goal * 100);
+    const rewards = Object.entries(q.reward).map(([k,v]) =>
+      ({coins:'🪙',fabric:'🧵',xp:'✨',gems:'💎'})[k] + v
+    ).join(' ');
+    const done = q.progress >= q.goal;
+    return `
+      <div class="quest ${q.claimed?'claimed':''}">
+        <div class="meta">
+          <div class="t">${q.text}</div>
+          <div class="p">${q.progress}/${q.goal} · Reward: ${rewards}</div>
+          <div class="barw"><div style="width:${pct}%"></div></div>
+        </div>
+        <button data-qid="${q.id}" ${done && !q.claimed ? '' : 'disabled'}>
+          ${q.claimed ? 'Done ✓' : done ? 'Claim' : 'Go'}
+        </button>
+      </div>`;
+  }).join('');
+  $$('#quests button[data-qid]').forEach(b => b.onclick = () => {
+    const r = game.claimQuest(b.dataset.qid);
+    if (r.ok) { toast('Quest claimed! 🎉'); renderAll(); }
   });
 }
 
+// ======= Shows =======
+function renderShows() {
+  $('#shows-list').innerHTML = game.SHOWS.map(sh => {
+    const locked = game.state.profile.fame < sh.fameReq;
+    const preview = !locked ? game.previewShow(sh.id) : null;
+    const canEnter = game.canWalk(sh.id);
+    return `
+      <div class="show-card ${locked?'locked':''}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <div class="emoji">${sh.emoji}</div>
+            <div class="theme">${sh.theme} theme</div>
+            <div class="title">${sh.name}</div>
+          </div>
+          ${locked ? `<div class="tag">🔒 Fame ${sh.fameReq}</div>` : ''}
+        </div>
+        <div class="meta-row">
+          <div class="tag">⚡ ${sh.energyCost}</div>
+          <div class="tag">Goal: ${sh.threshold}</div>
+          ${preview ? `<div class="tag" style="background:var(--accent2);">Your est: ${preview.final}</div>` : ''}
+        </div>
+        <div class="rewards">
+          <div>🪙 ${sh.rewards.coins}</div>
+          <div>🧵 ${sh.rewards.fabric}</div>
+          <div>✨ ${sh.rewards.xp}</div>
+          <div>⭐ ${sh.rewards.fame}</div>
+          ${sh.rewards.gems ? `<div>💎 ${sh.rewards.gems}</div>` : ''}
+        </div>
+        <button class="go" data-show="${sh.id}" ${canEnter.ok ? '' : 'disabled'}>
+          ${locked ? 'Locked' : canEnter.ok ? `Walk · ${sh.energyCost}⚡` : canEnter.msg}
+        </button>
+      </div>`;
+  }).join('');
+  $$('#shows-list [data-show]').forEach(b => b.onclick = () => openRunway(b.dataset.show));
+}
+
+// ======= Closet =======
+let closetFilter = 'all';
 function renderCloset() {
-  const owned = game.ITEMS.filter(i => game.state.owned.includes(i.id));
-  if (!owned.length) {
-    $('#closet-grid').innerHTML = `<div class="empty-state">Buy something from the shop first 💕</div>`;
+  const filtered = game.state.owned.filter(inst => {
+    if (closetFilter === 'all') return true;
+    return game.def(inst.itemId).slot === closetFilter;
+  });
+  if (!filtered.length) {
+    $('#closet-grid').innerHTML = `<div class="empty-state">Nothing here yet. Visit the Shop 💕</div>`;
     return;
   }
-  $('#closet-grid').innerHTML = owned.map(i => itemCard(i, { mode: 'closet' })).join('');
-  $('#closet-grid').querySelectorAll('[data-equip]').forEach(b => {
-    b.onclick = () => { game.equip(b.dataset.equip); renderAll(); };
-  });
-  $('#closet-grid').querySelectorAll('[data-unequip]').forEach(b => {
-    b.onclick = () => { game.unequip(b.dataset.unequip); renderAll(); };
+  $('#closet-grid').innerHTML = filtered.map(inst => {
+    const d = game.def(inst.itemId);
+    const isEquipped = game.state.equipped[d.slot] === inst.instanceId;
+    const score = Math.round(game.itemScore(inst));
+    const cost = game.upgradeCost(inst.instanceId);
+    return `
+      <div class="item-card q-${inst.quality}">
+        <div class="q ${inst.quality}">${inst.quality.slice(0,1).toUpperCase()}</div>
+        ${inst.level > 0 ? `<div class="lv">+${inst.level}</div>` : ''}
+        <div class="emoji">${d.emoji}</div>
+        <div class="name">${d.name}</div>
+        <div class="tags">${d.tags.join(' · ')}</div>
+        <div class="score">⚡ ${score} pts</div>
+        <div class="actions">
+          <button class="${isEquipped?'equipped':''}" data-eq="${inst.instanceId}">
+            ${isEquipped?'Wearing ✓':'Wear'}
+          </button>
+          ${cost ? `<button class="upgrade" data-up="${inst.instanceId}">Upgrade 🪙${cost.coins} 🧵${cost.fabric}</button>` : `<button class="owned" disabled>MAX</button>`}
+        </div>
+      </div>`;
+  }).join('');
+  $$('#closet-grid [data-eq]').forEach(b => b.onclick = () => { game.equip(b.dataset.eq); renderAll(); });
+  $$('#closet-grid [data-up]').forEach(b => b.onclick = () => {
+    const r = game.upgradeItem(b.dataset.up); toast(r.msg); renderAll();
   });
 }
 
-function renderOutfits() {
-  const list = $('#outfits-list');
-  if (!game.state.outfits.length) {
-    list.innerHTML = `<div class="empty-state">Save your first look ⭐</div>`;
+// ======= Shop =======
+function renderShop() {
+  const listings = game.state.shop.listings;
+  if (!listings.length) {
+    $('#shop-grid').innerHTML = `<div class="empty-state">Sold out today. Check back tomorrow 💫</div>`;
     return;
   }
-  list.innerHTML = game.state.outfits.map(o => {
-    const preview = ['top', 'bottom', 'shoes', 'accessory']
-      .map(s => o.look[s] ? game.getItem(o.look[s]).emoji : '')
+  $('#shop-grid').innerHTML = listings.map(l => {
+    const d = game.def(l.itemId);
+    const q = game.QUALITY[l.quality];
+    const trendy = d.tags.includes(game.state.trend.tag);
+    const estScore = Math.round(d.baseScore * q.mult);
+    const affordable = game.state.wallet.coins >= l.price;
+    return `
+      <div class="item-card q-${l.quality}">
+        <div class="q ${l.quality}">${l.quality.slice(0,1).toUpperCase()}</div>
+        <div class="emoji">${d.emoji}${trendy?'🔥':''}</div>
+        <div class="name">${d.name}</div>
+        <div class="tags">${d.tags.join(' · ')}</div>
+        <div class="score">⚡ ~${estScore} pts</div>
+        <button data-buy="${l.listingId}" ${affordable?'':'disabled'} class="${affordable?'':'owned'}">
+          ${affordable ? `🪙 ${l.price}` : `Need ${l.price}🪙`}
+        </button>
+      </div>`;
+  }).join('');
+  $$('#shop-grid [data-buy]').forEach(b => b.onclick = () => {
+    const r = game.buy(b.dataset.buy); toast(r.msg); renderAll();
+  });
+  $('#shop-sub').textContent = `${listings.length} pieces left`;
+}
+
+// ======= Models =======
+function renderRoster() {
+  const s = game.state;
+  $('#roster').innerHTML = s.models.map(m => {
+    const stats = game.getModelStats(m.id);
+    const isActive = s.activeModel === m.id;
+    const cost = game.modelLvlCost(m.id);
+    return `
+      <div class="model-card ${isActive?'active':''}">
+        <div class="em">${stats.emoji}</div>
+        <div>
+          <div class="nm">${stats.name} <span style="font-size:11px;color:var(--muted);">Lv.${stats.level}</span></div>
+          <div class="sub">
+            ${stats.signatureTags.map(t=>`<span class="tag-pill">${t}</span>`).join('')}
+          </div>
+          <div class="stats">
+            <span>💪 Poise ${stats.effectivePoise}</span>
+            <span>✨ Charisma ${stats.effectiveCharisma}</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="act-btn" data-active="${m.id}" ${isActive?'disabled':''}>${isActive?'Active':'Set'}</button>
+          ${cost ? `<button class="lvl-btn" data-lvl="${m.id}">🪙${cost.coins} 🧵${cost.fabric}</button>` : `<button class="lvl-btn" disabled>MAX</button>`}
+        </div>
+      </div>`;
+  }).join('');
+  $$('#roster [data-active]').forEach(b => b.onclick = () => { game.setActiveModel(b.dataset.active); renderAll(); });
+  $$('#roster [data-lvl]').forEach(b => b.onclick = () => { const r = game.levelUpModel(b.dataset.lvl); toast(r.msg); renderAll(); });
+
+  // recruit
+  const ownedIds = new Set(s.models.map(m => m.id));
+  const recruits = game.MODELS.filter(m => !ownedIds.has(m.id));
+  $('#recruit-list').innerHTML = recruits.map(m => {
+    const locked = (m.fameReq ?? 0) > s.profile.fame;
+    const affordable = s.wallet.coins >= m.hireCost;
+    return `
+      <div class="model-card ${locked?'':''}">
+        <div class="em">${m.emoji}</div>
+        <div>
+          <div class="nm">${m.name} <span style="font-size:10px;color:var(--${m.rarity}-c);font-weight:800;text-transform:uppercase;letter-spacing:.1em;">${m.rarity}</span></div>
+          <div class="sub">${m.signatureTags.map(t=>`<span class="tag-pill">${t}</span>`).join('')}</div>
+          <div class="stats"><span>💪 ${m.poise}</span><span>✨ ${m.charisma}</span></div>
+        </div>
+        <div class="actions">
+          <button class="hire-btn" data-hire="${m.id}" ${locked||!affordable?'disabled':''}>
+            ${locked ? `🔒 Fame ${m.fameReq}` : `🪙 ${m.hireCost}`}
+          </button>
+        </div>
+      </div>`;
+  }).join('') || `<div class="empty-state">Full roster. Top tier energy 👑</div>`;
+  $$('#recruit-list [data-hire]').forEach(b => b.onclick = () => {
+    const r = game.hireModel(b.dataset.hire); toast(r.msg); renderAll();
+  });
+}
+
+// ======= Outfits =======
+function renderOutfits() {
+  const s = game.state;
+  if (!s.outfits.length) {
+    $('#outfits-list').innerHTML = `<div class="empty-state">Save your first look ⭐</div>`;
+    return;
+  }
+  $('#outfits-list').innerHTML = s.outfits.map(o => {
+    const preview = ['top','bottom','shoes','accessory']
+      .map(slot => o.look[slot] ? (game.instance(o.look[slot]) ? game.def(game.instance(o.look[slot]).itemId).emoji : '') : '')
       .join('');
     return `
       <div class="outfit">
@@ -147,33 +398,135 @@ function renderOutfits() {
         <button class="del" data-del="${o.id}">✕</button>
       </div>`;
   }).join('');
-  list.querySelectorAll('[data-load]').forEach(b => {
-    b.onclick = () => { game.loadOutfit(Number(b.dataset.load)); renderAll(); toast('Look loaded ✨'); };
-  });
-  list.querySelectorAll('[data-del]').forEach(b => {
-    b.onclick = () => { game.deleteOutfit(Number(b.dataset.del)); renderOutfits(); };
-  });
+  $$('#outfits-list [data-load]').forEach(b => b.onclick = () => { game.loadOutfit(b.dataset.load); toast('Look loaded ✨'); renderAll(); });
+  $$('#outfits-list [data-del]').forEach(b => b.onclick = () => { game.deleteOutfit(b.dataset.del); renderOutfits(); });
 }
 
-function renderAll() { renderAvatar(); renderChallenge(); renderShop(); renderCloset(); renderOutfits(); }
+// ======= RUNWAY MODAL =======
+function openRunway(showId) {
+  const gate = game.canWalk(showId);
+  if (!gate.ok) { toast(gate.msg); return; }
+  const sh = game.showDef(showId);
+  const prev = game.previewShow(showId);
+  const eq = game.state.equipped;
+  const emj = id => { const i = id ? game.instance(id) : null; return i ? game.def(i.itemId).emoji : ''; };
+  const model = game.getModelStats(game.state.activeModel);
 
-document.querySelectorAll('.tabs button').forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    $(`#panel-${b.dataset.tab}`).classList.add('active');
+  $('#runway-content').innerHTML = `
+    <button class="close" onclick="document.getElementById('runway-modal').classList.remove('open')">✕</button>
+    <h2>${sh.emoji} ${sh.name}</h2>
+    <div style="color:var(--muted);font-size:13px;margin-bottom:10px;">Theme: <b style="color:var(--accent-deep);">${sh.theme}</b> · Trend: <b>${game.state.trend.tag}</b></div>
+
+    <div class="runway-preview">
+      <div class="stage">
+        <div class="acc">${emj(eq.accessory)}</div>
+        <div class="face">${model.emoji}</div>
+        <div class="layer">${emj(eq.top)}</div>
+        <div class="layer">${emj(eq.bottom)}</div>
+        <div class="layer">${emj(eq.shoes)}</div>
+      </div>
+    </div>
+
+    <div class="breakdown">
+      <div class="row"><span>Outfit base</span><span><b>${Math.round(prev.base)}</b></span></div>
+      <div class="row"><span>Theme match (${prev.themeMatches}×)</span><span class="mult">×${prev.themeBonus.toFixed(2)}</span></div>
+      <div class="row"><span>Trend bonus</span><span class="mult">×${prev.trendBonus.toFixed(2)}</span></div>
+      <div class="row"><span>${model.name}'s synergy (${prev.synergy}×)</span><span class="mult">×${prev.modelSynergy.toFixed(2)}</span></div>
+      <div class="row"><span>${model.name}'s poise</span><span class="mult">×${prev.poiseBonus.toFixed(2)}</span></div>
+      <div class="row total"><span>Predicted score</span><span>${prev.final}</span></div>
+    </div>
+
+    <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">
+      🥉 ${prev.thresholds.bronze} · 🥈 ${prev.thresholds.silver} · 🥇 ${prev.thresholds.gold} · 👑 ${prev.thresholds.legendary}
+    </div>
+
+    <button class="cta primary" style="width:100%;justify-content:center;align-items:center;text-align:center;" id="walk-confirm">
+      Walk the Runway · Cost ${sh.energyCost}⚡
+    </button>
+  `;
+  $('#runway-modal').classList.add('open');
+  $('#walk-confirm').onclick = () => {
+    const r = game.walkShow(showId);
+    if (!r.ok) { toast(r.msg); return; }
+    showResults(showId, r);
   };
-});
+}
 
+function showResults(showId, result) {
+  const sh = game.showDef(showId);
+  const p = result.preview;
+  const medalLabel = { fail: 'Did Not Place', bronze: 'Bronze ⭐', silver: 'Silver ⭐⭐', gold: 'Gold ⭐⭐⭐', legendary: 'Legendary 👑' }[p.medal];
+
+  $('#runway-content').innerHTML = `
+    <button class="close" onclick="document.getElementById('runway-modal').classList.remove('open');location.reload()">✕</button>
+    <h2>${sh.emoji} Results</h2>
+    <div class="medal-big ${p.medal}">${medalLabel}</div>
+    <div class="breakdown">
+      <div class="row"><span>Final score</span><span><b>${p.final}</b></span></div>
+      <div class="row"><span>Needed for Bronze</span><span>${p.thresholds.bronze}</span></div>
+      <div class="row"><span>Needed for Gold</span><span>${p.thresholds.gold}</span></div>
+    </div>
+    <div class="reward-grid">
+      <div class="reward-cell"><div class="v">+${result.rewards.coins}</div><div class="l">🪙 Coins</div></div>
+      <div class="reward-cell"><div class="v">+${result.rewards.fabric}</div><div class="l">🧵 Fabric</div></div>
+      <div class="reward-cell"><div class="v">+${result.rewards.xp}</div><div class="l">✨ XP</div></div>
+      <div class="reward-cell"><div class="v">+${result.rewards.fame}</div><div class="l">⭐ Fame</div></div>
+    </div>
+    ${result.rewards.gems ? `<div style="text-align:center;color:var(--accent-deep);font-weight:800;margin-bottom:10px;">+${result.rewards.gems} 💎 Gem!</div>`:''}
+    <button class="cta primary" style="width:100%;justify-content:center;text-align:center;" id="close-results">Collect</button>
+  `;
+  $('#close-results').onclick = () => {
+    $('#runway-modal').classList.remove('open');
+    renderAll();
+  };
+}
+
+// ======= Outfit save =======
 $('#outfit-save-btn').onclick = () => {
-  const name = $('#outfit-name').value.trim();
-  const r = game.saveOutfit(name);
-  if (r.ok) { $('#outfit-name').value = ''; toast('Look saved ⭐'); renderOutfits(); }
+  const n = $('#outfit-name').value.trim();
+  const r = game.saveOutfit(n);
+  if (r.ok) { $('#outfit-name').value = ''; toast('Look saved ⭐'); renderAll(); }
   else toast(r.msg);
 };
 
+// ======= Filters =======
+$$('#closet-filter button').forEach(b => b.onclick = () => {
+  $$('#closet-filter button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  closetFilter = b.dataset.slot;
+  renderCloset();
+});
+
+// ======= Tabs =======
+$$('.bottom-nav button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+$('#cta-show').onclick = () => switchTab('shows');
+$('#cta-shop').onclick = () => switchTab('shop');
+
+function switchTab(name) {
+  $$('.bottom-nav button').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
+  $$('.screen').forEach(x => x.classList.toggle('active', x.dataset.screen === name));
+  window.scrollTo(0, 0);
+}
+
+// ======= Render all =======
+function renderAll() {
+  game.tickEnergy();
+  game.refreshDailies();
+  renderTopBar();
+  renderAvatar();
+  renderTrend();
+  renderStreak();
+  renderQuests();
+  renderShows();
+  renderCloset();
+  renderShop();
+  renderRoster();
+  renderOutfits();
+}
 renderAll();
+
+// energy tick
+setInterval(() => { renderTopBar(); renderAvatar(); }, 30000);
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
